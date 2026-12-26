@@ -1,8 +1,12 @@
 """One test case per rule. Warnings appear in system-out and do not fail CI."""
 
+import re
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 EXTENSION = "xml"
+
+# ElementTree escapes markup but passes through characters forbidden by XML 1.0.
+_INVALID_XML_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 def render(report):
@@ -18,4 +22,5 @@ def render(report):
             tag = "failure" if result["severity"] == "error" else "system-out"
             child = SubElement(case, tag)
             child.text = f"{result['failed']}/{result['checked']}: {result['message']}"
-    return tostring(root, encoding="unicode", xml_declaration=True) + "\n"
+    xml = tostring(root, encoding="unicode", xml_declaration=True)
+    return _INVALID_XML_CHARS.sub("\ufffd", xml) + "\n"
