@@ -42,6 +42,12 @@ It is not a fraction of clean rows: row and aggregate checks measure different t
 Errors fail the default gate. Warnings fail only with `--fail-on-warning`; a minimum score
 is also optional. Changing the contract changes what a score means.
 
+## JUnit export
+
+The JUnit exporter replaces characters that XML 1.0 cannot represent with the Unicode
+replacement character (U+FFFD). This affects only the XML output. The original contract
+and version 1 report keep their text. No migration is needed.
+
 ## Comparisons
 
 Schema changes, blank-rate deltas, numeric summaries, and total variation of categorical
